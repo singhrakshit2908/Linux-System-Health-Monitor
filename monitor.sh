@@ -70,3 +70,29 @@ echo "Used Disk Space:       $DISK_USED"
 echo "Available Disk Space:  $DISK_AVAILABLE"
 echo "Disk Usage:            $DISK_USAGE"
 
+
+echo
+echo "Network Information"
+echo "--------------------------------------"
+
+echo "Network Interfaces:"
+ip -br addr
+
+echo
+echo "Network Traffic:"
+awk 'NR > 2 {
+    gsub(":", "", $1)
+    printf "%-15s Received: %10.2f MB | Transmitted: %10.2f MB\n",
+    $1, $2 / 1048576, $10 / 1048576
+}' /proc/net/dev
+
+
+echo
+echo "Top Processes by CPU Usage"
+echo "--------------------------------------"
+ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+
+echo
+echo "Top Processes by Memory Usage"
+echo "--------------------------------------"
+ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
