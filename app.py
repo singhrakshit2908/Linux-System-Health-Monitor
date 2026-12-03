@@ -140,8 +140,13 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def create_server(host='127.0.0.1', port=8000):
+    """Create the local dashboard server; port 0 asks the OS for a free port."""
+    return ThreadingHTTPServer((host, port), Handler)
+
+
 if __name__ == '__main__':
-    server = ThreadingHTTPServer(('127.0.0.1', 8000), Handler)
+    server = create_server()
     print('Linux System Health Monitor: http://127.0.0.1:8000')
     try:
         server.serve_forever()
