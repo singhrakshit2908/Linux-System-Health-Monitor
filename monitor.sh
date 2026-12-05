@@ -3,6 +3,26 @@
 # Linux System Health Monitor
 # LSHM
 
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+case "${1:-}" in
+    --serve)
+        exec "$SCRIPT_DIR/app.sh" --serve
+        ;;
+    --help|-h)
+        echo "Usage: ./monitor.sh [--serve|--help]"
+        echo "  (no option)  Print the terminal system health report"
+        echo "  --serve      Start the local browser dashboard"
+        exit 0
+        ;;
+    '')
+        ;;
+    *)
+        echo "Unknown option: $1" >&2
+        echo "Run ./monitor.sh --help for usage." >&2
+        exit 2
+        ;;
+esac
+
 echo "======================================"
 echo "       Linux System Health Monitor"
 echo "======================================"

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Open the Linux System Health Monitor in a native desktop window."""
+"""Open the Bash-backed Linux System Health Monitor in a native window."""
 
-import threading
-
-from app import create_server
+import os
+import socket
+import subprocess
+import time
+from pathlib import Path
 
 
 def main():
@@ -13,13 +15,22 @@ def main():
         print('Desktop mode needs pywebview. Install it with: python3 -m pip install -r requirements.txt')
         return 1
 
-    server = create_server(port=0)
-    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
-    server_thread.start()
-    address, port = server.server_address[:2]
-    url = f'http://{address}:{port}'
+    root = Path(__file__).resolve().parent
+    host, port = '127.0.0.1', 8000
+    environment = os.environ.copy()
+    environment.update(HOST=host, PORT=str(port))
+    server = subprocess.Popen([str(root / 'monitor.sh'), '--serve'], cwd=root, env=environment)
+    url = f'http://{host}:{port}'
 
     try:
+        for _ in range(50):
+            if server.poll() is not None:
+                raise RuntimeError('Bash dashboard server failed to start; check that socat and jq are installed.')
+            try:
+                with socket.create_connection((host, port), timeout=0.2):
+                    break
+            except OSError:
+                time.sleep(0.1)
         webview.create_window(
             'Linux System Health Monitor',
             url,
@@ -29,9 +40,12 @@ def main():
         )
         webview.start()
     finally:
-        server.shutdown()
-        server.server_close()
-        server_thread.join(timeout=2)
+        server.terminate()
+        try:
+            server.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
     return 0
 
 
